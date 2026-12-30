@@ -1,0 +1,24 @@
+# Python / virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets / local env
+.env
+.env.*
+
+# SQLite runtime databases
+*.db
+*.db-wal
+*.db-shm
+
+# Temp thumbnail caches
+data/thumbnails/
+
+# OS metadata
+.DS_Store
+
+# Ensure bundled demo clips & benchmark artifact stay tracked
+!data/clips/*.mp4
+!data/benchmark_results.json

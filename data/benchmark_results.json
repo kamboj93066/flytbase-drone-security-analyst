@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-12-30T21:46:20",
+  "benchmark_a": {
+    "name": "Benchmark A: Cost & Latency (Naive Per-Frame VLM vs. Cascaded ML+VLM)",
+    "dataset": "24-hour simulated patrol (1440 ticks, 2026-12-30)",
+    "assumptions": {
+      "model": "gemini-helium",
+      "tier2_thinking_level": "low",
+      "tier3_thinking_level": "medium",
+      "input_tokens_per_vlm_call": 1100,
+      "output_tokens_per_vlm_call": 180,
+      "est_input_usd_per_1m": 0.5,
+      "est_output_usd_per_1m": 2.0,
+      "est_api_latency_ms_per_call": 850.0
+    },
+    "naive_per_frame_vlm": {
+      "frames_processed": 1440,
+      "vlm_calls": 1440,
+      "vlm_reduction_pct": 0.0,
+      "est_tokens_total": 1843200,
+      "est_daily_cost_usd": 1.3104,
+      "est_100_drone_monthly_usd": 3931.2,
+      "local_wall_clock_s": 0.0246,
+      "projected_api_latency_s": 1224.0,
+      "ground_truth_recall_pct": 50.0,
+      "recall_note": "Sees individual frames, misses temporal loitering dwell & cross-frame repeat visits."
+    },
+    "cascaded_ml_vlm": {
+      "frames_processed": 1440,
+      "vlm_calls": 5,
+      "vlm_reduction_pct": 99.65,
+      "est_tokens_total": 6400,
+      "est_daily_cost_usd": 0.0046,
+      "est_100_drone_monthly_usd": 13.8,
+      "local_wall_clock_s": 0.0352,
+      "projected_api_latency_s": 4.25,
+      "ground_truth_recall_pct": 100.0,
+      "incidents_detected": "4/4",
+      "alerts_emitted": 4
+    },
+    "savings": {
+      "vlm_call_reduction_pct": 99.65,
+      "cost_savings_pct": 99.65,
+      "daily_usd_saved": 1.3058,
+      "fleet_monthly_usd_saved": 3917.4,
+      "speedup_factor_api": 288.0
+    }
+  },
+  "benchmark_b": {
+    "name": "Benchmark B: Reasoning (Stateless Single-Frame vs. Stateful Cross-Frame Memory)",
+    "capabilities": [
+      {
+        "capability": "Blurry Low-Confidence Frame (02:15)",
+        "stateless_detected": true,
+        "stateful_detected": true,
+        "why": "Single-frame blur & YOLO uncertainty score both work without history."
+      },
+      {
+        "capability": "Zero-YOLO Smoke Anomaly (04:30)",
+        "stateless_detected": true,
+        "stateful_detected": true,
+        "why": "High motion + 0 YOLO detections triggers VLM fallback on a single frame."
+      },
+      {
+        "capability": "Midnight Loitering Dwell >15s (00:01)",
+        "stateless_detected": false,
+        "stateful_detected": true,
+        "why": "Requires persistent IoU track across consecutive timestamps to compute dwell time."
+      },
+      {
+        "capability": "Repeat Blue Ford F150 (08:15 & 14:30)",
+        "stateless_detected": false,
+        "stateful_detected": true,
+        "why": "Requires daily entity_history memory & Tier 3 cross-frame aggregation."
+      }
+    ],
+    "stateless_score": "2/4",
+    "stateless_recall_pct": 50.0,
+    "stateful_score": "4/4",
+    "stateful_recall_pct": 100.0
+  }
+}
